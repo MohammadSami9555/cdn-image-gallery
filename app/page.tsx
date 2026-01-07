@@ -1,65 +1,155 @@
-import Image from "next/image";
+"use client";
+import { useState } from "react";
+
+/* eslint-disable @next/next/no-img-element */
 
 export default function Home() {
+  const [category, setCategory] = useState("nature");
+  const [preview, setPreview] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [dark, setDark] = useState(false);
+  const [favourites, setFavourites] = useState<string[]>([]);
+  const [loaded, setLoaded] = useState<string[]>([]); // ⏳ LOADED IMAGES
+
+  type Item = { src: string; title: string };
+
+  const images: Record<string, Item[]> = {
+    nature: [
+      { src: "https://images.unsplash.com/photo-1501785888041-af3ef285b470", title: "lake mountain" },
+      { src: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee", title: "rock hill" },
+      { src: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e", title: "beach sea" },
+      { src: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e", title: "forest trees" },
+    ],
+    city: [
+      { src: "https://images.unsplash.com/photo-1467269204594-9661b134dd2b", title: "city street" },
+      { src: "https://images.unsplash.com/photo-1467269204594-9661b134dd2b", title: "town houses" },
+      { src: "https://images.unsplash.com/photo-1494526585095-c41746248156", title: "modern house" },
+      { src: "https://images.unsplash.com/photo-1467269204594-9661b134dd2b", title: "old buildings" },
+    ],
+    people: [
+      { src: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d", title: "man face" },
+      { src: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e", title: "girl portrait" },
+      { src: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e", title: "boy smile" },
+      { src: "https://images.unsplash.com/photo-1494790108377-be9c29b29330", title: "woman red dress" },
+    ],
+    animals: [
+      { src: "https://images.unsplash.com/photo-1517849845537-4d257902454a", title: "dog" },
+      { src: "https://images.unsplash.com/photo-1508672019048-805c876b67e2", title: "cat" },
+      { src: "https://images.unsplash.com/photo-1504208434309-cb69f4fe52b0", title: "wolf mountain" },
+      { src: "https://images.unsplash.com/photo-1507149833265-60c372daea22", title: "puppy cute" },
+    ],
+  };
+
+  const toggleFavourite = (src: string) => {
+    setFavourites((prev) =>
+      prev.includes(src) ? prev.filter((x) => x !== src) : [...prev, src]
+    );
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main
+      className={`${dark ? "bg-gray-900 text-white" : "bg-white text-black"} min-h-screen p-6`}
+    >
+      {/* Top bar */}
+      <div className="flex justify-between mb-4">
+        <button
+          onClick={() => setDark(!dark)}
+          className="px-3 py-1 rounded-lg border"
+        >
+          {dark ? "Light Mode" : "Dark Mode"}
+        </button>
+
+        <h1 className="text-xl font-bold">CDN Image Gallery</h1>
+
+        <div>❤️ {favourites.length}</div>
+      </div>
+
+      {/* Category Buttons */}
+      {/* Category Buttons */}
+<div className="flex gap-3 justify-center mb-4">
+  {[
+    { key: "nature", label: "Nature" },
+    { key: "city", label: "City" },
+    { key: "people", label: "People" },
+    { key: "animals", label: "Animals" },
+  ].map(btn => (
+    <button
+      key={btn.key}
+      onClick={() => setCategory(btn.key)}
+      className={`
+        px-4 py-2 rounded-full border transition-all duration-200 font-medium
+
+        ${category === btn.key
+          ? "bg-blue-500 text-white shadow-lg scale-105"
+          : "bg-gray-200 text-black hover:bg-gray-300"}
+      `}
+    >
+      {btn.label}
+    </button>
+  ))}
+</div>
+
+
+      {/* Search */}
+      <div className="flex justify-center mb-5">
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search in this category…"
+          className={`border px-4 py-2 rounded-xl w-72 ${
+            dark ? "bg-gray-800 text-white" : ""
+          }`}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+      </div>
+
+      {/* Masonry Gallery */}
+      <div className="columns-2 md:columns-4 gap-4">
+        {images[category]
+          .filter((item) =>
+            item.title.toLowerCase().includes(search.toLowerCase())
+          )
+          .map((item, index) => (
+            <div key={index} className="relative mb-4">
+
+              {/* BLUR LOADER WRAPPER */}
+              <img
+                src={`${item.src}?auto=format&w=800`}
+                alt={item.title}
+                loading="lazy"
+                onLoad={() => setLoaded((prev) => [...prev, item.src])}
+                className={`w-full rounded-xl cursor-pointer transition
+                  ${
+                    loaded.includes(item.src)
+                      ? "blur-0"
+                      : "blur-md grayscale"
+                  }`}
+                onClick={() => setPreview(item.src)}
+              />
+
+              {/* ❤️ Heart */}
+              <button
+                onClick={() => toggleFavourite(item.src)}
+                className="absolute top-2 right-2 text-2xl"
+              >
+                {favourites.includes(item.src) ? "❤️" : "🤍"}
+              </button>
+            </div>
+          ))}
+      </div>
+
+      {/* Lightbox */}
+      {preview && (
+        <div
+          className="fixed inset-0 bg-black/80 flex items-center justify-center z-50"
+          onClick={() => setPreview(null)}
+        >
+          <img
+            src={preview}
+            className="max-h-[90%] max-w-[90%] rounded-xl shadow-2xl"
+            alt="preview"
+          />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      )}
+    </main>
   );
 }
